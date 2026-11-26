@@ -12,10 +12,8 @@ def grad_c(f : Callable[[np.ndarray], float], \
     function f with central differences
     x is a numpy-1D-array, f(x) is a scalar
     """
-    try:
-        assert(len(x.shape) == 1)
-    except:
-        raise("grad.py, grad_c: x must be a 1D-numpy-array.")
+
+    assert len(x.shape) == 1, "grad.py, grad_c: x must be a 1D-numpy-array."
     
     inv_2h = 0.5 / h
     lx = x.shape[0]
@@ -39,10 +37,7 @@ def jacobian_c(f : Callable[[np.ndarray], np.ndarray], \
     x is a numpy-1D-array, f(x) is a numpy-1D-array
     """
 
-    try:
-        assert(len(x.shape) == 1)
-    except:
-        raise("jacobian.py, jacobian_c: x must be a 1D-numpy-array.")
+    assert (len(x.shape) == 1), "jacobian.py, jacobian_c: x must be a 1D-numpy-array."
     
     inv_2h = 0.5 / h
     lx = x.shape[0]
