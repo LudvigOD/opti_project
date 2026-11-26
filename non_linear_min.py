@@ -14,11 +14,12 @@ def non_linear_min(f : Callable[[np.ndarray], float],
 
     
     
-    
-    
-
-    
-    
+    match method:
+        case "DFP":
+            return tuple(_DFP(f, x0, tol, restart, printout))
+        case "BFGS":
+            # Add function here
+            pass
     
     
     return (np.zeros(0),0,0,0)
@@ -35,7 +36,7 @@ def _DFP_calc_D_next(g_next: np.ndarray, g_crnt: np.ndarray, x_next:np.ndarray, 
 
     return D_next
     
-def _DFP(f: Callable[[np.ndarray], float], x_start: np.ndarray, tol, max_iter = 500):
+def _DFP(f: Callable[[np.ndarray], float], x_start: np.ndarray, tol, restart: bool, printout: bool, max_iter = 500):
 
     """
     tol: uses l2-norm of gradient
@@ -54,11 +55,11 @@ def _DFP(f: Callable[[np.ndarray], float], x_start: np.ndarray, tol, max_iter = 
     while np.linalg.norm(g_crnt) >= tol:
 
         if(max_iter < iter_counter):
-            print("WARNING: Max iteration reached!")
+            if printout: print("WARNING: Max iteration reached!")
             return x_crnt
         
         # Restart
-        if restart_counter == n:
+        if restart_counter == n and restart:
             restart_counter = 0
             d_crnt = np.eye(n)
         else:
@@ -66,7 +67,7 @@ def _DFP(f: Callable[[np.ndarray], float], x_start: np.ndarray, tol, max_iter = 
             
 
 
-        F = lambda lamb: f(x_crnt + lamb * d_crnt) 
+        F = lambda lamb, x_crnt=x_crnt, d_crnt=d_crnt: f(x_crnt + lamb * d_crnt)
         end = bracketing(F)
         lambda_next = golden_section_search_point(F, 1e-8, 0, end)
         x_next = x_crnt + lambda_next * d_crnt
@@ -81,36 +82,9 @@ def _DFP(f: Callable[[np.ndarray], float], x_start: np.ndarray, tol, max_iter = 
         restart_counter += 1
         iter_counter += 1
     f_min = f(x_crnt)
-    print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
-    return x_crnt, f_min
-    
-
-        
-
-
-    
-    
-        
-        
-
-        
-        
-
-
-    
-
-
-
-
-    
-    
-    
-
-    
-
-
-    return 
-
+    if printout: print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
+    # x value, total func evals, iterations, norm of gradient at x
+    return x_crnt, 0, iter_counter, 0
     
 
     

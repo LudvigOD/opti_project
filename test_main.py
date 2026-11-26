@@ -9,4 +9,4 @@ d = np.array([1.])**a
 F = lambda lamb : f(x + lamb * d)
 
 print(non_linear_min(f, x, "DFP", 0.01, False, True))
-print(_DFP(f, x, 1e-8))
+print(_DFP(f, x, 1e-8, False, False))
