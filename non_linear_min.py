@@ -96,7 +96,7 @@ def _QN(
         lambda_next = golden_section_search_point(func_obj_lambda, 1e-8, 0, end)
         x_next = x_crnt + lambda_next * d_crnt
         g_next = func_obj.eval_grad(x_next)
-        D_next = _DFP(g_next, g_crnt, x_next, x_crnt, D_crnt)
+        D_next = method(g_next, g_crnt, x_next, x_crnt, D_crnt)
 
         D_crnt = D_next
         g_crnt = g_next

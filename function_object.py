@@ -18,7 +18,6 @@ class Function_object[T: float | np.ndarray]:
         return self.f(x)
 
     def eval_grad(self, x: T) -> T:
-        self.counter += 2  # Check grad_c to understand this
         if not isinstance(x, np.ndarray):
             if isinstance(x, float):
                 return slope_c(self.eval, x)  # pyright: ignore[reportArgumentType]
