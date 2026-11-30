@@ -76,7 +76,7 @@ def _QN(
     restart_counter = 0
     iter_counter = 0
     g_crnt_norm = np.linalg.norm(g_crnt)
-    func_obj_lambda = None
+    func_evals = 0
     while g_crnt_norm >= tol:
         if max_iter < iter_counter:
             if printout:
@@ -84,11 +84,11 @@ def _QN(
             return x_crnt
 
         # Restart
-        if restart_counter == n and restart:
+        if restart_counter >= n and restart:
             restart_counter = 0
-            d_crnt = np.eye(n)
-        else:
-            d_crnt = -D_crnt @ g_crnt
+            D_crnt = np.eye(n)
+
+        d_crnt = -D_crnt @ g_crnt
 
         func_obj_lambda = Function_object(func_obj.get_lambda_func(x_crnt, d_crnt))
 
@@ -105,17 +105,15 @@ def _QN(
 
         restart_counter += 1
         iter_counter += 1
+        func_evals += func_obj_lambda.counter
+        if printout: print(f"Iteration {iter_counter}: {func_obj_lambda.counter} evals")
     f_min = func_obj.eval(x_crnt)
 
-    func_evals = func_obj.get_and_reset()
+    func_evals += func_obj.get_and_reset()
 
-    if func_obj_lambda is not None:
-        func_evals += func_obj_lambda.get_and_reset()
-
-    print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
+    if printout: print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
     return (
         x_crnt,
-        f_min,
         func_evals,
         iter_counter,
         g_crnt_norm,
