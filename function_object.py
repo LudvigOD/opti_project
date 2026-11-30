@@ -21,11 +21,11 @@ class Function_object[T: float | np.ndarray]:
         self.counter += 2  # Check grad_c to understand this
         if not isinstance(x, np.ndarray):
             if isinstance(x, float):
-                return slope_c(self.f, x)  # pyright: ignore[reportArgumentType]
+                return slope_c(self.eval, x)  # pyright: ignore[reportArgumentType]
             else:
                 raise TypeError("You can only use floats or ndarrays")
 
-        return grad_c(self.f, x)  # pyright: ignore[reportArgumentType]
+        return grad_c(self.eval, x)  # pyright: ignore[reportArgumentType]
 
     def get_and_reset(self):
         c = self.counter
