@@ -11,22 +11,22 @@ def non_linear_min(f : Callable[[np.ndarray], float],
     tol : float,
     restart : bool, 
     printout : bool) -> Tuple[np.ndarray, int, int, float]:
-
-    
     
     match method:
         case "DFP":
-            return tuple(_DFP(f, x0, tol, restart, printout))
+            _method = _DFP
         case "BFGS":
-            # Add function here
-            pass
+            _method = _BFGS
+        case _:
+            raise ValueError("No such method")
+        
     
+    return tuple(_QN(f, x0, _method, tol, restart, printout))
     
-    return (np.zeros(0),0,0,0)
 
 
 
-def _DFP_calc_D_next(g_next: np.ndarray, g_crnt: np.ndarray, x_next:np.ndarray, x_crnt: np.ndarray, D_crnt: np.ndarray):
+def _DFP(g_next: np.ndarray, g_crnt: np.ndarray, x_next:np.ndarray, x_crnt: np.ndarray, D_crnt: np.ndarray):
     assert all(v.shape == g_next.shape for v in [g_crnt, x_next, x_crnt]), "Shape mismatch for vectors"
     assert D_crnt.shape == (g_next.shape[0], g_next.shape[0]), "Shape mismatch for matrix"
     p_crnt = (x_next - x_crnt)[:,None]
@@ -36,7 +36,7 @@ def _DFP_calc_D_next(g_next: np.ndarray, g_crnt: np.ndarray, x_next:np.ndarray, 
 
     return D_next
     
-def _DFP(f: Callable[[np.ndarray], float], x_start: np.ndarray, tol, restart: bool, printout: bool, max_iter = 500):
+def _QN(f: Callable[[np.ndarray], float], x_start: np.ndarray, method: Callable, tol, restart: bool, printout: bool, max_iter = 500):
 
     """
     tol: uses l2-norm of gradient
@@ -72,7 +72,7 @@ def _DFP(f: Callable[[np.ndarray], float], x_start: np.ndarray, tol, restart: bo
         lambda_next = golden_section_search_point(F, 1e-8, 0, end)
         x_next = x_crnt + lambda_next * d_crnt
         g_next = grad_c(f, x_next)
-        D_next = _DFP_calc_D_next(g_next, g_crnt, x_next, x_crnt, D_crnt)
+        D_next = method(g_next, g_crnt, x_next, x_crnt, D_crnt)
 
         
         D_crnt = D_next
@@ -93,8 +93,8 @@ def _BFGS(g_next: np.ndarray, g_crnt: np.ndarray, x_next: np.ndarray, x_crnt: np
     assert all(v.shape == g_next.shape for v in [g_crnt, x_next, x_crnt]), "Shape mismatch for vectors"
     assert D_crnt.shape == (g_next.shape[0], g_next.shape[0])
     
-    p_crnt = x_next - x_crnt
-    q_crnt = g_next - g_crnt
+    p_crnt = (x_next - x_crnt)[:,None]
+    q_crnt = (g_next - g_crnt)[:,None]
 
     D_next = D_crnt + (1 / (p_crnt.T @ q_crnt)) * ((1 + (q_crnt.T @ D_crnt @ q_crnt) / (p_crnt.T @ q_crnt))* (p_crnt @ p_crnt.T)- D_crnt @ q_crnt @ p_crnt.T- p_crnt @ q_crnt.T @ D_crnt)
     
