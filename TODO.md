@@ -1,7 +1,6 @@
 ## TODO
-- Kolla om man ska kunna använd aolika line searches
-- Output-värden
 - Armijo
 - Wolffe
-- Quadratic fit
-
+- Quadratic fit/Bisection/Golden/Newton mät och rapportera?
+- eval räknaren fungerar?
+- pretty print???
