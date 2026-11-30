@@ -90,7 +90,7 @@ def _QN(
         else:
             d_crnt = -D_crnt @ g_crnt
 
-        func_obj_lambda = Function_object(make_linear_func(f, x_crnt, d_crnt))
+        func_obj_lambda = Function_object(func_obj.get_lambda_func(x_crnt, d_crnt))
 
         end = bracketing(func_obj_lambda)
         lambda_next = golden_section_search_point(func_obj_lambda, 1e-8, 0, end)
@@ -108,6 +108,7 @@ def _QN(
     f_min = func_obj.eval(x_crnt)
 
     func_evals = func_obj.get_and_reset()
+
     if func_obj_lambda is not None:
         func_evals += func_obj_lambda.get_and_reset()
 

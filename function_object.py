@@ -10,9 +10,6 @@ class Function_object[T: float | np.ndarray]:
         self.counter = 0
         self.f = f
 
-    def _make_1d(self, x: float):
-        return np.atleast_1d(x)
-
     def eval(self, x: T):
         self.counter += 1
         return self.f(x)
@@ -33,6 +30,14 @@ class Function_object[T: float | np.ndarray]:
 
     def _reset(self):
         self.counter = 0
+
+    def get_lambda_func(self, x0: np.ndarray, d: np.ndarray):
+        assert len(x0) == len(d), "x0 and d does not have the same dimension"
+
+        def lin_f(lamb):
+            return self.f(x0 + lamb * d)
+
+        return lin_f
 
 
 def make_linear_func(f: Callable[[np.ndarray], float], x0: np.ndarray, d: np.ndarray):
