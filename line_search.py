@@ -44,6 +44,47 @@ def golden_section_search_point(
 
     return lamb
 
+def wolfe_golden_search(F: Function_object, l0: float, wolfestop: float, alph: float = 2) -> float:
+    """
+    Performs a golden section search with Wolfe conditions
+    
+    Parameters
+    ----------
+    F : Function_object
+        Function F(λ) to be minimized
+    l0 : float
+        The starting lambda computed from Armijo's Rule
+    wolfestop : float
+        Slope threshold for the inner Wolfe condition, -sigma * d.T @ grad(f(x))
+    alph : float, optional
+        Alpha scaling coefficient for if lambda is left of minimizer (default 2)
+
+    Returns
+    -------
+    L : float
+        Lambda value fulfilling both Wolfe conditions
+    """
+    a = 0
+    lamb = l0
+    # Check if inner condition already fulfilled
+    if abs(F.eval_grad(lamb)) > wolfestop:
+        while F.eval_grad(lamb) < 0:
+            # Lambda is on left side of minimizer, slide down until we pass it
+            a = lamb
+            lamb = alph*lamb
+            if abs(F.eval_grad(lamb)) <= wolfestop:
+                # We slid right into the stop condition
+                return lamb
+        # Perform Bisection search on the interval greater than the stop condition
+        b = lamb
+        lamb = (a+b) / 2
+        eps = 1e-3
+        while abs(F.eval_grad(lamb)) > wolfestop:
+            [a, b], _ = golden_section_search_interval(F, eps, a, b)
+            lamb = (a+b)/2
+            eps *= 0.1
+    return lamb
+
 def wolfe_bisection_search(F: Function_object, l0: float, sig: float = 0.2, alph: float = 2) -> float:
     """
     Performs a bisection search with Wolfe conditions
