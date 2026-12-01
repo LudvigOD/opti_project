@@ -1,10 +1,46 @@
 import numpy as np
 
-from non_linear_min import _BFGS, _DFP, _QN, non_linear_min
+from function_object import Function_object
+from non_linear_min import _BFGS, _DFP, _QN, Penalty_Conf, non_linear_min
 
 # from func_f import f
 x = np.array([1.0, 2.0])
 f = lambda x: np.sum(x**2)
+f_obj = Function_object(f)
+
 
 print(non_linear_min(f, x, "DFP", 1e-10, False, True))
+print(_QN(f_obj, x, _DFP, 1e-10, False, False))
 print(non_linear_min(f, x, "BFGS", 1e-10, False, True))
+print(_QN(f_obj, x, _BFGS, 1e-10, False, False))
+
+print()
+print()
+print("------------- Using penalties ---------------")
+
+
+def func(x: np.ndarray):
+    exponent = np.prod(x)
+
+    return np.e**exponent
+
+
+def eq_cons1(x: np.ndarray):
+    assert len(x) == 5, "Bad x, len has to equal 5"
+    return np.sum(np.square(x)) - 10
+
+
+def eq_cons2(x: np.ndarray):
+    assert len(x) == 5, "Bad x, len has to equal 5"
+    return x[1] * x[2] - 5 * x[3] * x[4]
+
+
+def eq_cons3(x: np.ndarray):
+    assert len(x) == 5, "Bad x, len has to equal 5"
+    return x[0] ** 3 + x[2] ** 3 + 1
+
+
+pen_conf = Penalty_Conf(eq_constraints=[eq_cons1, eq_cons2, eq_cons3])
+x0 = np.array([-2.0, 2.0, 2.0, -1.0, -1.0])
+
+print(non_linear_min(func, x0, "DFP", 1e-8, False, True, pen_conf))

@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from typing import Literal
 
 import numpy as np
 
@@ -35,15 +36,6 @@ class Function_object[T: float | np.ndarray]:
         assert len(x0) == len(d), "x0 and d does not have the same dimension"
 
         def lin_f(lamb):
-            return self.f(x0 + lamb * d)
+            return self.eval(x0 + lamb * d)
 
         return lin_f
-
-
-def make_linear_func(f: Callable[[np.ndarray], float], x0: np.ndarray, d: np.ndarray):
-    assert len(x0) == len(d), "x0 and d does not have the same dimension"
-
-    def lin_func(lamb: float):
-        return f(x0 + lamb * d)
-
-    return lin_func

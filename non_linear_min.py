@@ -1,10 +1,22 @@
 from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 
-from bracketing import armijos, bracketing
-from function_object import Function_object, make_linear_func
-from line_search import golden_section_search_point, wolfe_golden_search
+from auxiliary_object import Auxiliary_object
+from bracketing import armijos
+from function_object import Function_object
+from line_search import wolfe_golden_search
+
+
+@dataclass
+class Penalty_Conf:
+    eq_constraints: list[Callable[[np.ndarray], float]]
+    pen_version: Literal["abs", "2nd_deg"] = "2nd_deg"
+    mu: float = 1.0
+    mu_update_f: Callable[[float], float] = lambda mu: mu * 10
+    pen_tol: float = 1e-8
 
 
 def non_linear_min(
@@ -14,7 +26,11 @@ def non_linear_min(
     tol: float,
     restart: bool,
     printout: bool,
+    pen_conf: Penalty_Conf | None = None,
 ) -> tuple[np.ndarray, int, int, float]:
+    """
+    tol: Is either the |grad| < tol tolerance, or penalty < tol
+    """
 
     match method:
         case "DFP":
@@ -24,7 +40,71 @@ def non_linear_min(
         case _:
             raise ValueError("No such method")
 
-    return tuple(_QN(f, x0, _method, tol, restart, printout))
+    func_obj = Function_object(f)
+    if pen_conf is None:
+        return _QN(func_obj, x0, _method, tol, restart, printout)
+
+    aux_obj = Auxiliary_object(
+        func_obj, pen_conf.mu, pen_conf.eq_constraints, pen_conf.pen_version
+    )
+
+    return _iterate_over_mu(
+        aux_obj,
+        x0,
+        _method,
+        restart,
+        printout,
+        tol,
+        pen_conf.pen_tol,
+        pen_conf.mu_update_f,
+    )
+
+
+def _iterate_over_mu(
+    aux_obj: Auxiliary_object,
+    x_start: np.ndarray,
+    method: Callable,
+    restart: bool,
+    printout: bool,
+    tol: float,
+    pen_tol: float,
+    mu_update_f: Callable[[float], float],
+    outer_max_iter: int = 50,
+):
+    """
+    aux_obj: An auxiliary object, see file
+    x_start: x0
+    method: Either DFP or BFGS
+    ...
+    tol: The tolerence for the inner QN minimizing problem
+    pen_tol: The tolerence for the auxiliary function, stops when pen_tol > latest value of P(x)
+    mu_update_f: the strcitly increasing function for updating mu
+    outer_max_iter: The max amount of iteration for calculating the auxiliary function
+    """
+
+    assert outer_max_iter > 0, "Cannot set outer_max_iter to < 1"
+    outer_iter_count = 0
+    inner_iter_count = 0
+    total_func_evals = 0
+    x_crnt = x_start
+    g_crnt_norm = None
+
+    while (
+        aux_obj.lts_p_val == None or aux_obj.lts_p_val >= pen_tol
+    ) and outer_max_iter > outer_iter_count:
+        x_crnt, func_evals, iter_counter, g_crnt_norm = _QN(
+            aux_obj, x_crnt, method, tol, restart, printout
+        )
+
+        outer_iter_count += 1
+        inner_iter_count += iter_counter
+        total_func_evals += func_evals
+
+        aux_obj.update_mu(mu_update_f)
+
+    assert g_crnt_norm is not None, "Something went wrong, g_crnt_norm is None"
+
+    return (x_crnt, total_func_evals, inner_iter_count, g_crnt_norm)
 
 
 def _DFP(
@@ -46,14 +126,14 @@ def _DFP(
     D_next = (
         D_crnt
         + (p_crnt @ p_crnt.T) / (p_crnt.T @ q_crnt)
-        + (D_crnt @ q_crnt @ q_crnt.T @ D_crnt) / (q_crnt.T @ D_crnt @ q_crnt)
+        - (D_crnt @ q_crnt @ q_crnt.T @ D_crnt) / (q_crnt.T @ D_crnt @ q_crnt)
     )
 
     return D_next
 
 
 def _QN(
-    f: Callable[[np.ndarray], float],
+    func_obj: Function_object | Auxiliary_object,
     x_start: np.ndarray,
     method: Callable,
     tol,
@@ -65,8 +145,6 @@ def _QN(
     tol: uses l2-norm of gradient
     """
 
-    func_obj = Function_object(f)
-
     x_crnt = x_start
     n = x_crnt.shape[0]
 
@@ -76,12 +154,12 @@ def _QN(
     restart_counter = 0
     iter_counter = 0
     g_crnt_norm = np.linalg.norm(g_crnt)
-    func_evals = 0
+    # func_evals = 0
     while g_crnt_norm >= tol:
         if max_iter < iter_counter:
             if printout:
                 print("WARNING: Max iteration reached!")
-            return x_crnt
+            return (x_crnt, func_obj.get_and_reset(), iter_counter, g_crnt_norm)
 
         # Restart
         if restart_counter >= n and restart:
@@ -95,7 +173,9 @@ def _QN(
         # end = bracketing(func_obj_lambda)
         # lambda_next = golden_section_search_point(func_obj_lambda, 1e-8, 0, end)
         g_0 = (d_crnt.T @ g_crnt).item()
-        lambda_next = wolfe_golden_search(func_obj_lambda, armijos(func_obj_lambda, g_0), -0.2*(g_0))
+        lambda_next = wolfe_golden_search(
+            func_obj_lambda, armijos(func_obj_lambda, g_0), -0.2 * (g_0)
+        )
         x_next = x_crnt + lambda_next * d_crnt
         g_next = func_obj.eval_grad(x_next)
         D_next = method(g_next, g_crnt, x_next, x_crnt, D_crnt)
@@ -107,13 +187,15 @@ def _QN(
 
         restart_counter += 1
         iter_counter += 1
-        func_evals += func_obj_lambda.counter
-        if printout: print(f"Iteration {iter_counter}: {func_obj_lambda.counter} evals")
+        # func_evals += func_obj_lambda.counter
+        if printout:
+            print(f"Iteration {iter_counter}: {func_obj_lambda.counter} evals")
     f_min = func_obj.eval(x_crnt)
 
-    func_evals += func_obj.get_and_reset()
+    func_evals = func_obj.get_and_reset()
 
-    if printout: print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
+    if printout:
+        print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
     return (
         x_crnt,
         func_evals,
