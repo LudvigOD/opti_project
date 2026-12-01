@@ -2,9 +2,9 @@ from collections.abc import Callable
 
 import numpy as np
 
-from bracketing import bracketing
+from bracketing import armijos, bracketing
 from function_object import Function_object, make_linear_func
-from line_search import golden_section_search_point
+from line_search import golden_section_search_point, wolfe_golden_search
 
 
 def non_linear_min(
@@ -92,8 +92,10 @@ def _QN(
 
         func_obj_lambda = Function_object(func_obj.get_lambda_func(x_crnt, d_crnt))
 
-        end = bracketing(func_obj_lambda)
-        lambda_next = golden_section_search_point(func_obj_lambda, 1e-8, 0, end)
+        # end = bracketing(func_obj_lambda)
+        # lambda_next = golden_section_search_point(func_obj_lambda, 1e-8, 0, end)
+        g_0 = (d_crnt.T @ g_crnt).item()
+        lambda_next = wolfe_golden_search(func_obj_lambda, armijos(func_obj_lambda, g_0), -0.2*(g_0))
         x_next = x_crnt + lambda_next * d_crnt
         g_next = func_obj.eval_grad(x_next)
         D_next = method(g_next, g_crnt, x_next, x_crnt, D_crnt)

@@ -23,11 +23,10 @@ def bracketing(
 
 
 def armijos(
-    F: Function_object, epsilon: float = 1e-4, b: float = 1, alpha: float = 2
+    F: Function_object, g_0: float, epsilon: float = 1e-4, b: float = 1., alpha: float = 2.
 ) -> float:
 
     f_0 = F.eval(0)
-    g_0 = F.eval_grad(0)
 
     if g_0 >= 0:
         raise ValueError("F'(0) must be negative")
