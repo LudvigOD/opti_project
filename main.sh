@@ -1,0 +1,1 @@
+python3 test_main.py > res.txt

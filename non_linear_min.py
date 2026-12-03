@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
+from utils import pretty_print
 
 import numpy as np
 
@@ -16,7 +17,7 @@ class Penalty_Conf:
     pen_version: Literal["abs", "2nd_deg"] = "2nd_deg"
     mu: float = 1.0
     mu_update_f: Callable[[float], float] = lambda mu: mu * 10
-    pen_tol: float = 1e-8
+    pen_tol: float = 1e-6
 
 
 def non_linear_min(
@@ -159,7 +160,7 @@ def _QN(
         if max_iter < iter_counter:
             if printout:
                 print("WARNING: Max iteration reached!")
-            return (x_crnt, func_obj.get_and_reset(), iter_counter, g_crnt_norm)
+            return (x_crnt, func_obj.get_and_reset(), iter_counter, g_crnt_norm.item())
 
         # Restart
         if restart_counter >= n and restart:
@@ -174,7 +175,7 @@ def _QN(
         # lambda_next = golden_section_search_point(func_obj_lambda, 1e-8, 0, end)
         g_0 = (d_crnt.T @ g_crnt).item()
         lambda_next = wolfe_golden_search(
-            func_obj_lambda, armijos(func_obj_lambda, g_0), -0.2 * (g_0)
+            func_obj_lambda, armijos(func_obj_lambda, g_0, 0.5), -0.9 * (g_0)
         )
         x_next = x_crnt + lambda_next * d_crnt
         g_next = func_obj.eval_grad(x_next)
@@ -189,18 +190,20 @@ def _QN(
         iter_counter += 1
         # func_evals += func_obj_lambda.counter
         if printout:
-            print(f"Iteration {iter_counter}: {func_obj_lambda.counter} evals")
+            pretty_print(iter_counter, func_obj_lambda.counter, x_crnt, func_obj.eval(x_crnt), lambda_next, g_crnt_norm.item())
+            # print(f"Iteration {iter_counter}: | {func_obj_lambda.counter} evals")
     f_min = func_obj.eval(x_crnt)
 
     func_evals = func_obj.get_and_reset()
 
     if printout:
-        print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
+        pretty_print(iter_counter, func_obj_lambda.counter, x_crnt, func_obj.eval(x_crnt), None, g_crnt_norm.item())
+        # print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
     return (
         x_crnt,
         func_evals,
         iter_counter,
-        g_crnt_norm,
+        g_crnt_norm.item(),
     )
 
 

@@ -4,7 +4,7 @@ from function_object import Function_object
 
 
 def golden_section_search_interval(F: Function_object, tol: float, start, end):
-    assert start < end, "Exception: Start needs to be smaller than end"
+    assert start <= end, "Exception: Start needs to be smaller than end"
 
     tao = (np.sqrt(5) - 1) / 2
     L = (end - start) * tao
