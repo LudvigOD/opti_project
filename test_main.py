@@ -10,7 +10,7 @@ f = lambda x: np.sum(x**2)
 f_obj = Function_object(f)
 
 
-print(f"{"Basic Tests":-^30}")
+print(f"{'Basic Tests':-^30}")
 print(f"x0 = {x}")
 print(non_linear_min(f, x, "DFP", 1e-6, False, True))
 print(_QN(f_obj, x, _DFP, 1e-10, False, False))
@@ -19,9 +19,10 @@ print(_QN(f_obj, x, _BFGS, 1e-10, False, False))
 
 print()
 print()
-print(f"{"Using penalties":-^30}")
+print(f"{'Using penalties':-^30}")
 
-def func(x: np.ndarray):
+
+def func(x: np.ndarray) -> np.float64:
     exponent = np.prod(x)
 
     return np.e**exponent
@@ -44,20 +45,23 @@ def eq_cons3(x: np.ndarray):
 
 pen_conf = Penalty_Conf(eq_constraints=[eq_cons1, eq_cons2, eq_cons3])
 # x0 = np.array([-2.0, 2.0, 2.0, -1.0, -1.0])
-x0s = [np.array([-2.0, 2.0, 2.0, -1.0, -1.0]), np.array([1.0, -2.0, 3.0, -3.0, 3.0]), np.array([10.0, -20.0, 10.1, 30.3, 0.0])]
+x0s = [
+    np.array([-2.0, 2.0, 2.0, -1.0, -1.0]),
+    np.array([1.0, -2.0, 3.0, -3.0, 3.0]),
+    np.array([10.0, -20.0, 10.1, 30.3, 0.0]),
+]
 
 for x0 in x0s:
-    print(f"x0 = {x0}")
-    print(f"    {non_linear_min(func, x0, "DFP", 1e-4, False, True, pen_conf)}")
-    print(f"    {non_linear_min(func, x0, "BFGS", 1e-4, False, True, pen_conf)}")
+    print(f"{f'x0 = {x0}':-^5}")
+    print(f"    {non_linear_min(func, x0, 'DFP', 1e-4, True, True, pen_conf)}")
+    print(f"    {non_linear_min(func, x0, 'BFGS', 1e-4, True, True, pen_conf)}")
 
 print()
 print()
-print(f"{"Rosenbrock calc":-^30}")
+print(f"{'Rosenbrock calc':-^30}")
 
-x0s = [x, np.array([-3.0, -4.0], np.array([-40.4, 50.2]))]
+x0s = [x, np.array([-3.0, -4.0]), np.array([-40.4, 50.2])]
 for x0 in x0s:
     print(f"x0 = {x0}")
-    print(f"    {non_linear_min(func, x0, "DFP", 1e-4, False, True)}")
-    print(f"    {non_linear_min(func, x0, "BFGS", 1e-4, False, True)}")
-
+    print(f"    {non_linear_min(func, x0, 'DFP', 1e-4, True, True)}")
+    print(f"    {non_linear_min(func, x0, 'BFGS', 1e-4, True, True)}")

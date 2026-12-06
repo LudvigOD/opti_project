@@ -23,7 +23,11 @@ def bracketing(
 
 
 def armijos(
-    F: Function_object, g_0: float, epsilon: float = 0.1, b: float = 1., alpha: float = 2.
+    F: Function_object,
+    g_0: float,
+    epsilon: float = 0.1,
+    lamb: float = 1.0,
+    alpha: float = 2.0,
 ) -> float:
 
     f_0 = F.eval(0)
@@ -31,9 +35,9 @@ def armijos(
     if g_0 >= 0:
         raise ValueError("F'(0) must be negative")
 
-    while F.eval(alpha * b) < (f_0 + epsilon * g_0 * alpha * b):
-        b *= alpha
+    while F.eval(alpha * lamb) < (f_0 + epsilon * g_0 * alpha * lamb):
+        lamb *= alpha
 
-    while F.eval(b) > f_0 + epsilon * g_0 * b:
-        b /= alpha
-    return b
+    while F.eval(lamb) > f_0 + epsilon * g_0 * lamb:
+        lamb /= alpha
+    return lamb

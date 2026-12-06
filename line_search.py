@@ -44,10 +44,13 @@ def golden_section_search_point(
 
     return lamb
 
-def wolfe_golden_search(F: Function_object, l0: float, wolfestop: float, alph: float = 2) -> float:
+
+def wolfe_golden_search(
+    F: Function_object, l0: float, wolfestop: float, alph: float = 2
+) -> float:
     """
     Performs a golden section search with Wolfe conditions
-    
+
     Parameters
     ----------
     F : Function_object
@@ -71,24 +74,27 @@ def wolfe_golden_search(F: Function_object, l0: float, wolfestop: float, alph: f
         while F.eval_grad(lamb) < 0:
             # Lambda is on left side of minimizer, slide down until we pass it
             a = lamb
-            lamb = alph*lamb
+            lamb = alph * lamb
             if abs(F.eval_grad(lamb)) <= wolfestop:
                 # We slid right into the stop condition
                 return lamb
         # Perform Bisection search on the interval greater than the stop condition
         b = lamb
-        lamb = (a+b) / 2
+        lamb = (a + b) / 2
         eps = 1e-3
         while abs(F.eval_grad(lamb)) > wolfestop:
             [a, b], _ = golden_section_search_interval(F, eps, a, b)
-            lamb = (a+b)/2
+            lamb = (a + b) / 2
             eps *= 0.1
     return lamb
 
-def wolfe_bisection_search(F: Function_object, l0: float, sig: float = 0.2, alph: float = 2) -> float:
+
+def wolfe_bisection_search(
+    F: Function_object, l0: float, sig: float = 0.2, alph: float = 2
+) -> float:
     """
     Performs a bisection search with Wolfe conditions
-    
+
     Parameters
     ----------
     F : Function_object
@@ -107,24 +113,23 @@ def wolfe_bisection_search(F: Function_object, l0: float, sig: float = 0.2, alph
     """
     a = 0
     lamb = l0
-    wolfestop = -sig*F.eval(0)
+    wolfestop = -sig * F.eval(0)
     # Check if inner condition already fulfilled
     if abs(F.eval(lamb)) > wolfestop:
         while F.eval(lamb) < 0:
             # Lambda is on left side of minimizer, slide down until we pass it
             a = lamb
-            lamb = alph*lamb
+            lamb = alph * lamb
             if abs(F.eval(lamb)) <= wolfestop:
                 # We slid right into the stop condition
                 return lamb
         # Perform Bisection search on the interval greater than the stop condition
         b = lamb
-        lamb = (a+b) / 2
+        lamb = (a + b) / 2
         while abs(F.eval(lamb)) > wolfestop:
             if F.eval(lamb) < 0:
                 a = lamb
             else:
                 b = lamb
-            lamb = (a+b) / 2
+            lamb = (a + b) / 2
     return lamb
-    

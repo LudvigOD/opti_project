@@ -1,7 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
-from utils import pretty_print
 
 import numpy as np
 
@@ -9,6 +8,7 @@ from auxiliary_object import Auxiliary_object
 from bracketing import armijos
 from function_object import Function_object
 from line_search import wolfe_golden_search
+from utils import pretty_print
 
 
 @dataclass
@@ -124,6 +124,8 @@ def _DFP(
     p_crnt = (x_next - x_crnt)[:, None]
     q_crnt = (g_next - g_crnt)[:, None]
 
+    assert p_crnt.T @ q_crnt > 0, "D is not def. pos."
+
     D_next = (
         D_crnt
         + (p_crnt @ p_crnt.T) / (p_crnt.T @ q_crnt)
@@ -169,13 +171,17 @@ def _QN(
 
         d_crnt = -D_crnt @ g_crnt
 
-        func_obj_lambda = Function_object(func_obj.get_lambda_func(x_crnt, d_crnt))
+        lin_f, dF = func_obj.get_lambda_func(x_crnt, d_crnt)
+
+        func_obj_lambda = Function_object(lin_f, dF)
 
         # end = bracketing(func_obj_lambda)
         # lambda_next = golden_section_search_point(func_obj_lambda, 1e-8, 0, end)
         g_0 = (d_crnt.T @ g_crnt).item()
         lambda_next = wolfe_golden_search(
-            func_obj_lambda, armijos(func_obj_lambda, g_0, 0.5), -0.9 * (g_0)
+            func_obj_lambda,
+            armijos(func_obj_lambda, g_0, 0.1),
+            -0.9 * (g_0),
         )
         x_next = x_crnt + lambda_next * d_crnt
         g_next = func_obj.eval_grad(x_next)
@@ -190,14 +196,28 @@ def _QN(
         iter_counter += 1
         # func_evals += func_obj_lambda.counter
         if printout:
-            pretty_print(iter_counter, func_obj_lambda.counter, x_crnt, func_obj.eval(x_crnt), lambda_next, g_crnt_norm.item())
+            pretty_print(
+                iter_counter,
+                func_obj.counter,
+                x_crnt,
+                func_obj.eval(x_crnt),
+                lambda_next,
+                g_crnt_norm.item(),
+            )
             # print(f"Iteration {iter_counter}: | {func_obj_lambda.counter} evals")
     f_min = func_obj.eval(x_crnt)
 
     func_evals = func_obj.get_and_reset()
 
     if printout:
-        pretty_print(iter_counter, func_obj_lambda.counter, x_crnt, func_obj.eval(x_crnt), None, g_crnt_norm.item())
+        pretty_print(
+            iter_counter,
+            func_obj.counter,
+            x_crnt,
+            f_min,
+            None,
+            g_crnt_norm.item(),
+        )
         # print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
     return (
         x_crnt,
@@ -222,6 +242,8 @@ def _BFGS(
 
     p_crnt = (x_next - x_crnt)[:, None]
     q_crnt = (g_next - g_crnt)[:, None]
+
+    assert q_crnt.T @ p_crnt > 0, "D is not def. pos."
 
     D_next = D_crnt + (1 / (p_crnt.T @ q_crnt)) * (
         (1 + (q_crnt.T @ D_crnt @ q_crnt) / (p_crnt.T @ q_crnt)) * (p_crnt @ p_crnt.T)
