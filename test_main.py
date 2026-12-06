@@ -63,5 +63,5 @@ print(f"{'Rosenbrock calc':-^30}")
 x0s = [x, np.array([-3.0, -4.0]), np.array([-40.4, 50.2])]
 for x0 in x0s:
     print(f"x0 = {x0}")
-    print(f"    {non_linear_min(func, x0, 'DFP', 1e-4, True, True)}")
-    print(f"    {non_linear_min(func, x0, 'BFGS', 1e-4, True, True)}")
+    print(f"    {non_linear_min(rosenbrock, x0, 'DFP', 1e-4, True, True)}")
+    print(f"    {non_linear_min(rosenbrock, x0, 'BFGS', 1e-4, True, True)}")
