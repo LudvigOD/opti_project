@@ -32,7 +32,7 @@ def golden_section_search_interval(F: Function_object, tol: float, start, end):
 
 
 def golden_section_search_point(
-    F: Function_object, tol, start: float = 0, end: float = 0
+    F: Function_object, tol, start: float = 0.0, end: float = 0.0
 ):
 
     I, _ = golden_section_search_interval(F, tol, start, end)
@@ -43,6 +43,25 @@ def golden_section_search_point(
         raise RuntimeError("Bad job of the line search!")
 
     return lamb
+
+
+def dicho_search(
+    F: Function_object, tol: float, start: float, end: float, max_iter: int = 200
+):
+    for _ in range(max_iter):
+        m = (start + end) / 2
+        g = F.eval_grad(m)
+        if g > 0:
+            end = m
+        elif g < 0:
+            start = m
+        else:
+            return m, m
+
+        if end - start < tol:
+            break
+
+    return [start, end]
 
 
 def wolfe_golden_search(
@@ -89,8 +108,8 @@ def wolfe_golden_search(
     return lamb
 
 
-def wolfe_bisection_search(
-    F: Function_object, l0: float, sig: float = 0.2, alph: float = 2
+def wolfe_dicho_search(
+    F: Function_object, l0: float, wolfestop: float, alph: float = 2
 ) -> float:
     """
     Performs a bisection search with Wolfe conditions
@@ -101,35 +120,37 @@ def wolfe_bisection_search(
         Derivative F' of the function to be minimized
     l0 : float
         The starting lambda computed from Armijo's Rule
-    sig : float, optional
-        Sigma parameter for the inner Wolfe condition (default .2)
     alph : float, optional
         Alpha scaling coefficient for if lambda is left of minimizer (default 2)
 
     Returns
     -------
-    L : float
+    lamb : float
         Lambda value fulfilling both Wolfe conditions
     """
     a = 0
     lamb = l0
-    wolfestop = -sig * F.eval(0)
     # Check if inner condition already fulfilled
-    if abs(F.eval(lamb)) > wolfestop:
-        while F.eval(lamb) < 0:
+    if abs(F.eval_grad(lamb)) > wolfestop:
+        while F.eval_grad(lamb) < 0:
             # Lambda is on left side of minimizer, slide down until we pass it
             a = lamb
             lamb = alph * lamb
-            if abs(F.eval(lamb)) <= wolfestop:
+            if abs(F.eval_grad(lamb)) <= wolfestop:
                 # We slid right into the stop condition
                 return lamb
         # Perform Bisection search on the interval greater than the stop condition
         b = lamb
         lamb = (a + b) / 2
-        while abs(F.eval(lamb)) > wolfestop:
-            if F.eval(lamb) < 0:
-                a = lamb
-            else:
-                b = lamb
+        tol = 1e-3
+        while abs(F.eval_grad(lamb)) > wolfestop:
+            [a, b] = dicho_search(F, tol, a, b)
             lamb = (a + b) / 2
+            tol *= 0.1
+            if a + (b - a) / 2 == a:
+                print(
+                    "WARRNING: Reached precission floor for float64. Ending wolfe search early... Lower tol for non_lin_search to avoid this!"
+                )
+                break
+
     return lamb

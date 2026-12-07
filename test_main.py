@@ -1,8 +1,12 @@
 import numpy as np
 
 from function_object import Function_object
-from non_linear_min import _BFGS, _DFP, _QN, Penalty_Conf, non_linear_min
+from non_linear_min import Penalty_Conf, non_linear_min
 from rosenbrock import rosenbrock
+
+# ---- settings ----
+PRINT_OUT = False
+TOL = 1e-7
 
 # from func_f import f
 x = np.array([1.0, 2.0])
@@ -10,16 +14,24 @@ f = lambda x: np.sum(x**2)
 f_obj = Function_object(f)
 
 
+print(f"{'Settings':-^30}")
+print(f"   PRINT_OUT={PRINT_OUT}")
+print(f"   TOL={TOL}")
+
+print(f"{'Syntax':-^30}")
+print("| x_min | f_min | total_func_evals | iter_count | gradient_norm |")
+
 print(f"{'Basic Tests':-^30}")
+print("####### f = x1^2 + x2^2 #######")
 print(f"x0 = {x}")
-print(non_linear_min(f, x, "DFP", 1e-6, False, True))
-print(_QN(f_obj, x, _DFP, 1e-10, False, False))
-print(non_linear_min(f, x, "BFGS", 1e-6, False, True))
-print(_QN(f_obj, x, _BFGS, 1e-10, False, False))
+print("---DFP---")
+print(non_linear_min(f, x, "DFP", TOL, False, PRINT_OUT))
+print("---BFGS---")
+print(non_linear_min(f, x, "BFGS", TOL, False, PRINT_OUT))
 
 print()
 print()
-print(f"{'Using penalties':-^30}")
+print()
 
 
 def func(x: np.ndarray) -> np.float64:
@@ -44,24 +56,36 @@ def eq_cons3(x: np.ndarray):
 
 
 pen_conf = Penalty_Conf(eq_constraints=[eq_cons1, eq_cons2, eq_cons3])
-# x0 = np.array([-2.0, 2.0, 2.0, -1.0, -1.0])
 x0s = [
     np.array([-2.0, 2.0, 2.0, -1.0, -1.0]),
     np.array([1.0, -2.0, 3.0, -3.0, 3.0]),
     np.array([10.0, -20.0, 10.1, 30.3, 0.0]),
 ]
 
+
+print(f"{'Using penalties':-^30}")
+print("####### f = exp(x1*x2*x3*x4*x5) /w beloning eq_constraints #######")
 for x0 in x0s:
     print(f"{f'x0 = {x0}':-^5}")
-    print(f"    {non_linear_min(func, x0, 'DFP', 1e-4, True, True, pen_conf)}")
-    print(f"    {non_linear_min(func, x0, 'BFGS', 1e-4, True, True, pen_conf)}")
+    print("---DFP---")
+    print(f"    {non_linear_min(func, x0, 'DFP', TOL, True, PRINT_OUT, pen_conf)}")
+    print("---BFGS---")
+    print(f"    {non_linear_min(func, x0, 'BFGS', TOL, True, PRINT_OUT, pen_conf)}")
+    print()
 
 print()
 print()
-print(f"{'Rosenbrock calc':-^30}")
+print()
 
-x0s = [x, np.array([-3.0, -4.0]), np.array([-40.4, 50.2])]
-for x0 in x0s:
-    print(f"x0 = {x0}")
-    print(f"    {non_linear_min(rosenbrock, x0, 'DFP', 1e-4, True, True)}")
-    print(f"    {non_linear_min(rosenbrock, x0, 'BFGS', 1e-4, True, True)}")
+
+for restart in [True, False]:
+    print(f"{f'Rosenbrock calc (Restart={restart})':-^30}")
+
+    x0s = [x, np.array([-3.0, -4.0]), np.array([-40.4, 50.2]), np.array([1.0, 1.0])]
+    for x0 in x0s:
+        print(f"x0 = {x0}")
+        print("---DFP---")
+        print(f"    {non_linear_min(rosenbrock, x0, 'DFP', TOL, restart, PRINT_OUT)}")
+        print("---BFGS---")
+        print(f"    {non_linear_min(rosenbrock, x0, 'BFGS', TOL, restart, PRINT_OUT)}")
+        print()

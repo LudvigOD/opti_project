@@ -1,3 +1,3 @@
 ## TODO
-- Testa olika x0 för penalty section
-- Testa olika x0 för rosenbrock
+- Använd olika tols
+- Använd restart av och på

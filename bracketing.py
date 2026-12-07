@@ -28,6 +28,7 @@ def armijos(
     epsilon: float = 0.1,
     lamb: float = 1.0,
     alpha: float = 2.0,
+    max_iter: int = 100,
 ) -> float:
 
     f_0 = F.eval(0)
@@ -35,9 +36,21 @@ def armijos(
     if g_0 >= 0:
         raise ValueError("F'(0) must be negative")
 
+    iter = 0
+
     while F.eval(alpha * lamb) < (f_0 + epsilon * g_0 * alpha * lamb):
+        if iter > max_iter:
+            print("WARNING: Max iter reached for left side of armijo_lamb")
+            break
         lamb *= alpha
+        iter += 1
+
+    iter = 0
 
     while F.eval(lamb) > f_0 + epsilon * g_0 * lamb:
+        if iter > max_iter:
+            print("WARNING: Max iter reached for right side of armijo_lamb")
+            break
         lamb /= alpha
+        iter += 1
     return lamb
