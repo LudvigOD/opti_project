@@ -1,19 +1,39 @@
-from typing import Callable
+from function_object import Function_object
 
 
-def bracketing(F: Callable[[float], float], b: float = 1, alpha: float = 2, k_max: int = 50) -> float:
+def bracketing(
+    F: Function_object, b: float = 1, alpha: float = 2, k_max: int = 50
+) -> float:
     """
     Brackets the function F between 0 and b,
     such that the interval (0,b) contains a minimizer for F
     """
-    f_0 = F(0)
-    while F(b) > f_0:
+
+    f_0 = F.eval(0)
+    while F.eval(b) > f_0:
         b /= alpha
 
     k = 0
-    while F(b) < f_0 and k < k_max:
+    while F.eval(b) < f_0 and k < k_max:
         k += 1
         b *= alpha
-    if F(b) < f_0:
+    if F.eval(b) < f_0:
         raise RuntimeError("minimizer may not exist")
+    return b
+
+
+def armijos(
+    F: Function_object, g_0: float, epsilon: float = 0.1, b: float = 1., alpha: float = 2.
+) -> float:
+
+    f_0 = F.eval(0)
+
+    if g_0 >= 0:
+        raise ValueError("F'(0) must be negative")
+
+    while F.eval(alpha * b) < (f_0 + epsilon * g_0 * alpha * b):
+        b *= alpha
+
+    while F.eval(b) > f_0 + epsilon * g_0 * b:
+        b /= alpha
     return b

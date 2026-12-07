@@ -1,2 +1,3 @@
 ## TODO
-- Kolla om man ska kunna använd aolika line searches
+- Testa olika x0 för penalty section
+- Testa olika x0 för rosenbrock
