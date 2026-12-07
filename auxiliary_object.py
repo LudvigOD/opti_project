@@ -7,12 +7,16 @@ from function_object import Function_object
 from grad import grad_c, slope_c
 
 
-class Auxiliary_object[T: np.ndarray | float]:
+class Auxiliary_object:
+    """
+    Cannot be a lambda functin used to find the minimum, slope wont work correctly
+    """
+
     def __init__(
         self,
-        func_obj: Function_object[T],
+        func_obj: Function_object,
         mu: float,
-        eq_constraints: list[Callable[[T], float]] = [],
+        eq_constraints: list[Callable] = [],
         pen_version: Literal["abs", "2nd_deg"] = "2nd_deg",
     ):
         """
@@ -33,17 +37,17 @@ class Auxiliary_object[T: np.ndarray | float]:
         else:
             self._pen_f = self._abs_aux
 
-    def _2nd_aux(self, x: T):
+    def _2nd_aux(self, x):
         if len(self._eq_constraints) == 0:
             return 0
         return np.sum(np.square([y(x) for y in self._eq_constraints]))
 
-    def _abs_aux(self, x: T):
+    def _abs_aux(self, x):
         if len(self._eq_constraints) == 0:
             return 0
         return np.sum(np.abs([y(x) for y in self._eq_constraints]))
 
-    def eval(self, x: T):
+    def eval(self, x: np.ndarray):
         self.counter += 1
         P_val = self._pen_f(x)
         f_val = self._f_obj.f(x)
@@ -51,12 +55,13 @@ class Auxiliary_object[T: np.ndarray | float]:
         self.lts_f_val = f_val
         return f_val + self.mu * P_val
 
-    def eval_grad(self, x: T) -> T:
-        if not isinstance(x, np.ndarray):
-            if isinstance(x, float):
-                return slope_c(self.eval, x)  # pyright: ignore[reportArgumentType]
-            else:
-                raise TypeError("You can only use floats or ndarrays")
+    def eval_grad(self, x: np.ndarray):
+        # if not isinstance(x, np.ndarray):
+        #     if isinstance(x, float):
+        #         return slope_c(self.eval, x)  # pyright: ignore[reportArgumentType]
+
+        #     else:
+        #         raise TypeError("You can only use floats or ndarrays")
 
         return grad_c(self.eval, x)  # pyright: ignore[reportArgumentType]
 
@@ -69,12 +74,19 @@ class Auxiliary_object[T: np.ndarray | float]:
         self.counter = 0
 
     def get_lambda_func(self, x0: np.ndarray, d: np.ndarray):
+        """
+        Returns: the linear function in direction d and its derivative
+        """
+
         assert len(x0) == len(d), "x0 and d does not have the same dimension"
+
+        def dF(lamb):
+            return d.T @ grad_c(self.eval, x0 + lamb * d)
 
         def lin_f(lamb):
             return self.eval(x0 + lamb * d)
 
-        return lin_f
+        return lin_f, dF
 
     def update_mu(self, update_func: Callable[[float], float]):
         self.mu = update_func(self.mu)

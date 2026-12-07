@@ -1,0 +1,86 @@
+-------Rosenbrock calc--------
+Settings
+   tol = 1e-07
+   restart = False
+   print_out = True
+   method = BFGS
+
+
+x0 = [-3.  4.]
+Iteration 1
+    f_evals:  27 | x: [-1.53320313  4.24414062] | f: 364.92437195 | lamb: 0.00024414 | f_grad_norm: 1216.57629385
+Iteration 2
+    f_evals:  44 | x: [-0.63439819 -0.46690108] | f: 78.25031066 | lamb: 0.03125000 | f_grad_norm: 283.46562152
+Iteration 3
+    f_evals:  56 | x: [-1.20606842  2.07909653] | f: 43.86619937 | lamb: 1.00000000 | f_grad_norm: 322.06611180
+Iteration 4
+    f_evals:  69 | x: [-0.91213765  0.57415728] | f: 10.30430364 | lamb: 2.00000000 | f_grad_norm: 110.64887476
+Iteration 5
+    f_evals:  81 | x: [-1.01971041  1.09151421] | f: 4.34656957 | lamb: 1.00000000 | f_grad_norm: 19.94102238
+Iteration 6
+    f_evals:  93 | x: [-0.99937908  0.99697338] | f: 3.99783537 | lamb: 1.00000000 | f_grad_norm: 4.72588560
+Iteration 7
+    f_evals:  106 | x: [-0.99028719  0.96687690] | f: 3.98026455 | lamb: 2.00000000 | f_grad_norm: 9.83831571
+Iteration 8
+    f_evals:  122 | x: [-0.89558049  0.76132593] | f: 3.75918770 | lamb: 16.00000000 | f_grad_norm: 20.10952334
+Iteration 9
+    f_evals:  135 | x: [-0.70881239  0.42681758] | f: 3.49153682 | lamb: 2.00000000 | f_grad_norm: 29.08934411
+Iteration 10
+    f_evals:  148 | x: [-0.69622187  0.53452053] | f: 3.12512924 | lamb: 2.00000000 | f_grad_norm: 14.45377502
+Iteration 11
+    f_evals:  160 | x: [-0.55975437  0.29425890] | f: 2.46918511 | lamb: 1.00000000 | f_grad_norm: 8.31441341
+Iteration 12
+    f_evals:  173 | x: [-0.49407136  0.20572016] | f: 2.37960043 | lamb: 0.50000000 | f_grad_norm: 13.06744098
+Iteration 13
+    f_evals:  195 | x: [-0.36282502  0.08983506] | f: 2.03207402 | lamb: 2.00000000 | f_grad_norm: 12.13388839
+Iteration 14
+    f_evals:  209 | x: [0.01865801 0.00085727] | f: 0.96305802 | lamb: 4.00000000 | f_grad_norm: 1.96911869
+Iteration 15
+    f_evals:  224 | x: [ 0.05995213 -0.02123759] | f: 0.94535205 | lamb: 0.12500000 | f_grad_norm: 5.12981857
+Iteration 16
+    f_evals:  239 | x: [0.39395106 0.11317354] | f: 0.54389612 | lamb: 8.00000000 | f_grad_norm: 9.99544493
+Iteration 17
+    f_evals:  252 | x: [0.35967383 0.14491863] | f: 0.43420831 | lamb: 0.50000000 | f_grad_norm: 4.69625081
+Iteration 18
+    f_evals:  273 | x: [0.43027922 0.18061357] | f: 0.32663081 | lamb: 1.00000000 | f_grad_norm: 0.97440858
+Iteration 19
+    f_evals:  286 | x: [0.50684732 0.23363129] | f: 0.29731589 | lamb: 0.50000000 | f_grad_norm: 5.96316808
+Iteration 20
+    f_evals:  300 | x: [0.50515893 0.27334315] | f: 0.27783754 | lamb: 4.00000000 | f_grad_norm: 5.90687445
+Iteration 21
+    f_evals:  312 | x: [0.57359456 0.32428451] | f: 0.18405530 | lamb: 1.00000000 | f_grad_norm: 0.97319199
+Iteration 22
+    f_evals:  325 | x: [0.62099366 0.37140082] | f: 0.16390166 | lamb: 0.50000000 | f_grad_norm: 3.97686978
+Iteration 23
+    f_evals:  339 | x: [0.75413502 0.54446668] | f: 0.11927015 | lamb: 4.00000000 | f_grad_norm: 8.37250799
+Iteration 24
+    f_evals:  351 | x: [0.74524428 0.56100257] | f: 0.06805166 | lamb: 1.00000000 | f_grad_norm: 2.45469003
+Iteration 25
+    f_evals:  372 | x: [0.79550044 0.63042704] | f: 0.04239315 | lamb: 1.00000000 | f_grad_norm: 0.59469607
+Iteration 26
+    f_evals:  385 | x: [0.85042865 0.71255197] | f: 0.03377125 | lamb: 0.50000000 | f_grad_norm: 3.95824321
+Iteration 27
+    f_evals:  399 | x: [0.85970460 0.74782783] | f: 0.02731427 | lamb: 4.00000000 | f_grad_norm: 3.72044883
+Iteration 28
+    f_evals:  411 | x: [0.90606470 0.81881852] | f: 0.00927954 | lamb: 1.00000000 | f_grad_norm: 0.72488161
+Iteration 29
+    f_evals:  423 | x: [0.94218847 0.88167908] | f: 0.00699037 | lamb: 1.00000000 | f_grad_norm: 2.47547486
+Iteration 30
+    f_evals:  436 | x: [0.95151628 0.90590887] | f: 0.00237830 | lamb: 2.00000000 | f_grad_norm: 0.31508218
+Iteration 31
+    f_evals:  457 | x: [0.97855570 0.95668769] | f: 0.00053793 | lamb: 1.00000000 | f_grad_norm: 0.35072705
+Iteration 32
+    f_evals:  469 | x: [0.99551769 0.99002396] | f: 0.00012649 | lamb: 1.00000000 | f_grad_norm: 0.45165632
+Iteration 33
+    f_evals:  481 | x: [0.99781804 0.99560595] | f: 0.00000488 | lamb: 1.00000000 | f_grad_norm: 0.01183869
+Iteration 34
+    f_evals:  493 | x: [0.99980505 0.99960105] | f: 0.00000005 | lamb: 1.00000000 | f_grad_norm: 0.00372239
+Iteration 35
+    f_evals:  505 | x: [0.99999725 0.99999415] | f: 0.00000000 | lamb: 1.00000000 | f_grad_norm: 0.00014770
+Iteration 36
+    f_evals:  517 | x: [0.99999997 0.99999994] | f: 0.00000000 | lamb: 1.00000000 | f_grad_norm: 0.00000199
+Iteration 37
+    f_evals:  529 | x: [1.00000000 1.00000000] | f: 0.00000000 | lamb: 1.00000000 | f_grad_norm: 0.00000003
+Iteration 37
+    f_evals:   0 | x: [1.00000000 1.00000000] | f: 0.00000000  | f_grad_norm: 0.00000003
+
