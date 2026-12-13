@@ -147,7 +147,7 @@ def wolfe_dicho_search(
             [a, b] = dicho_search(F, tol, a, b)
             lamb = (a + b) / 2
             tol *= 0.1
-            if a + (b - a) / 2 == a:
+            if b - a < 1e-15:
                 print(
                     "WARRNING: Reached precission floor for float64. Ending wolfe search early... Lower tol for non_lin_search to avoid this!"
                 )
