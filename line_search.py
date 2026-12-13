@@ -103,8 +103,14 @@ def wolfe_golden_search(
         eps = 1e-3
         while abs(F.eval_grad(lamb)) > wolfestop:
             [a, b], _ = golden_section_search_interval(F, eps, a, b)
+            if a + (b - a) / 2 == a:
+                print(
+                    "WARRNING: Reached precission floor for float64. Ending wolfe search early... Lower tol for non_lin_search to avoid this!"
+                )
+                break
             lamb = (a + b) / 2
             eps *= 0.1
+
     return lamb
 
 

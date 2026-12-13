@@ -8,7 +8,7 @@ from auxiliary_object import Auxiliary_object
 from bracketing import armijos
 from function_object import Function_object
 from line_search import wolfe_dicho_search, wolfe_golden_search
-from utils import pretty_print
+from utils import check_comb_term_cond, check_grad, check_rel_x, pretty_print
 
 
 @dataclass
@@ -28,9 +28,15 @@ def non_linear_min(
     restart: bool,
     printout: bool,
     pen_conf: Penalty_Conf | None = None,
+    comb_term_cond: None | float = None,
+    # tol_version: Literal["grad_norm", "x_rel"] = "grad_norm",
 ) -> tuple[np.ndarray, float, int, int, float]:
     """
     tol: Is either the |grad| < tol tolerance, or penalty < tol
+    comb_term_cond: Also takes a tolerence for x_rel termination condition.
+
+    Returns:
+        found minimizer, function value for minimizer, function evals, iterations, gradient norm for minimizer
     """
 
     match method:
@@ -43,7 +49,7 @@ def non_linear_min(
 
     func_obj = Function_object(f)
     if pen_conf is None:
-        return _QN(func_obj, x0, _method, tol, restart, printout)
+        return _QN(func_obj, x0, _method, tol, comb_term_cond, restart, printout)
 
     aux_obj = Auxiliary_object(
         func_obj, pen_conf.mu, pen_conf.eq_constraints, pen_conf.pen_version
@@ -56,6 +62,7 @@ def non_linear_min(
         restart,
         printout,
         tol,
+        comb_term_cond,
         pen_conf.pen_tol,
         pen_conf.mu_update_f,
     )
@@ -68,6 +75,7 @@ def _iterate_over_mu(
     restart: bool,
     printout: bool,
     tol: float,
+    comb_term_cond: float | None,
     pen_tol: float,
     mu_update_f: Callable[[float], float],
     outer_max_iter: int = 50,
@@ -92,10 +100,10 @@ def _iterate_over_mu(
     g_crnt_norm = None
 
     while (
-        aux_obj.lts_p_val == None or aux_obj.lts_p_val >= pen_tol
+        outer_iter_count == 0 or aux_obj.lts_p_val >= pen_tol
     ) and outer_max_iter > outer_iter_count:
         x_crnt, y_crnt, func_evals, iter_counter, g_crnt_norm = _QN(
-            aux_obj, x_crnt, method, tol, restart, printout
+            aux_obj, x_crnt, method, tol, comb_term_cond, restart, printout
         )
 
         outer_iter_count += 1
@@ -114,6 +122,7 @@ def _QN(
     x_start: np.ndarray,
     method: Callable,
     tol,
+    comb_term_cond: float | None,
     restart: bool,
     printout: bool,
     max_iter=500,
@@ -122,6 +131,7 @@ def _QN(
     tol: uses l2-norm of gradient
     """
 
+    x_prev = None
     x_crnt = x_start
     n = x_crnt.shape[0]
 
@@ -132,7 +142,9 @@ def _QN(
     iter_counter = 0
     g_crnt_norm = np.linalg.norm(g_crnt)
     # func_evals = 0
-    while g_crnt_norm >= tol:
+    while not check_grad(g_crnt_norm, tol) and not check_comb_term_cond(
+        x_prev, x_crnt, comb_term_cond
+    ):
         if max_iter < iter_counter:
             if printout:
                 print("WARNING: Max iteration reached!")
@@ -163,10 +175,14 @@ def _QN(
         # )
         lambda_next = wolfe_dicho_search(
             func_obj_lambda,
-            armijos(func_obj_lambda, g_0, 0.1),
+            armijos(
+                func_obj_lambda,
+                g_0,
+                0.1,
+            ),
             -0.9 * (g_0),
         )
-
+        x_prev = x_crnt
         x_next = x_crnt + lambda_next * d_crnt
         g_next = func_obj.eval_grad(x_next)
         D_next = method(g_next, g_crnt, x_next, x_crnt, D_crnt)
