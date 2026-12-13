@@ -66,23 +66,26 @@ def wolfe_golden_search(F: Function_object, l0: float, wolfestop: float, alph: f
     """
     a = 0
     lamb = l0
+    h = lamb/10
     # Check if inner condition already fulfilled
-    if abs(F.eval_grad(lamb)) > wolfestop:
-        while F.eval_grad(lamb) < 0:
+    if abs(F.eval_grad(lamb, h)) > wolfestop:
+        while F.eval_grad(lamb, h) < 0:
             # Lambda is on left side of minimizer, slide down until we pass it
             a = lamb
             lamb = alph*lamb
-            if abs(F.eval_grad(lamb)) <= wolfestop:
+            if abs(F.eval_grad(lamb, h)) <= wolfestop:
                 # We slid right into the stop condition
                 return lamb
         # Perform Bisection search on the interval greater than the stop condition
         b = lamb
         lamb = (a+b) / 2
+        h = lamb / 10
         eps = 1e-3
-        while abs(F.eval_grad(lamb)) > wolfestop:
+        while abs(F.eval_grad(lamb, h)) > wolfestop:
             [a, b], _ = golden_section_search_interval(F, eps, a, b)
             lamb = (a+b)/2
             eps *= 0.1
+            h /= 2
     return lamb
 
 def wolfe_bisection_search(F: Function_object, l0: float, sig: float = 0.2, alph: float = 2) -> float:

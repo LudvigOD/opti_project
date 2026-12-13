@@ -149,7 +149,8 @@ def _QN(
     x_crnt = x_start
     n = x_crnt.shape[0]
 
-    g_crnt = func_obj.eval_grad(x_start)
+    h = 10 ** (np.mean(np.floor(np.log10(np.abs(x_start))))-2)
+    g_crnt = func_obj.eval_grad(x_start, 1e-08)
     D_crnt = np.eye(n)
 
     restart_counter = 0
@@ -168,6 +169,9 @@ def _QN(
             D_crnt = np.eye(n)
 
         d_crnt = -D_crnt @ g_crnt
+        # norm = np.linalg.norm(d_crnt)
+        # if norm > 1e5:
+        #     d_crnt = d_crnt / norm
 
         func_obj_lambda = Function_object(func_obj.get_lambda_func(x_crnt, d_crnt))
 
@@ -178,7 +182,7 @@ def _QN(
             func_obj_lambda, armijos(func_obj_lambda, g_0, 0.5), -0.9 * (g_0)
         )
         x_next = x_crnt + lambda_next * d_crnt
-        g_next = func_obj.eval_grad(x_next)
+        g_next = func_obj.eval_grad(x_next, 10 ** min(-8, np.log10(lambda_next)))
         D_next = method(g_next, g_crnt, x_next, x_crnt, D_crnt)
 
         D_crnt = D_next
@@ -197,8 +201,8 @@ def _QN(
     func_evals = func_obj.get_and_reset()
 
     if printout:
-        pretty_print(iter_counter, func_obj_lambda.counter, x_crnt, func_obj.eval(x_crnt), None, g_crnt_norm.item())
-        # print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
+        # pretty_print(iter_counter, func_evals, x_crnt, func_obj.eval(x_crnt), None, g_crnt_norm.item())
+        print(f"SUCCESS: Found minimizer x:{x_crnt}, f:{f_min}")
     return (
         x_crnt,
         func_evals,

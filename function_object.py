@@ -15,14 +15,14 @@ class Function_object[T: float | np.ndarray]:
         self.counter += 1
         return self.f(x)
 
-    def eval_grad(self, x: T) -> T:
+    def eval_grad(self, x: T, h: float) -> T:
         if not isinstance(x, np.ndarray):
             if isinstance(x, float):
-                return slope_c(self.eval, x)  # pyright: ignore[reportArgumentType]
+                return slope_c(self.eval, x, h)  # pyright: ignore[reportArgumentType]
             else:
                 raise TypeError("You can only use floats or ndarrays")
 
-        return grad_c(self.eval, x)  # pyright: ignore[reportArgumentType]
+        return grad_c(self.eval, x, h)  # pyright: ignore[reportArgumentType]
 
     def get_and_reset(self):
         c = self.counter

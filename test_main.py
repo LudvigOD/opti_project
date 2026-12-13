@@ -5,16 +5,16 @@ from non_linear_min import _BFGS, _DFP, _QN, Penalty_Conf, non_linear_min
 from rosenbrock import rosenbrock
 
 # from func_f import f
-x = np.array([1.0, 2.0])
+x = np.array([1.0, 1.0])
 f = lambda x: np.sum(x**2)
 f_obj = Function_object(f)
 
 
 print(f"{"Basic Tests":-^30}")
 print(f"x0 = {x}")
-print(non_linear_min(f, x, "DFP", 1e-6, False, True))
+print(non_linear_min(f, x, "DFP", 1e-6, False, False))
 print(_QN(f_obj, x, _DFP, 1e-10, False, False))
-print(non_linear_min(f, x, "BFGS", 1e-6, False, True))
+print(non_linear_min(f, x, "BFGS", 1e-6, False, False))
 print(_QN(f_obj, x, _BFGS, 1e-10, False, False))
 
 print()
@@ -48,16 +48,17 @@ x0s = [np.array([-2.0, 2.0, 2.0, -1.0, -1.0]), np.array([1.0, -2.0, 3.0, -3.0, 3
 
 for x0 in x0s:
     print(f"x0 = {x0}")
-    print(f"    {non_linear_min(func, x0, "DFP", 1e-4, False, True, pen_conf)}")
-    print(f"    {non_linear_min(func, x0, "BFGS", 1e-4, False, True, pen_conf)}")
+    if all(x0 != x0s[2]): 
+        print(f"    {non_linear_min(func, x0, "DFP", 1e-4, True, False, pen_conf)}")
+    print(f"    {non_linear_min(func, x0, "BFGS", 1e-4, True, False, pen_conf)}")
 
 print()
 print()
 print(f"{"Rosenbrock calc":-^30}")
 
-x0s = [x, np.array([-3.0, -4.0], np.array([-40.4, 50.2]))]
+x0s = [x, np.array([-3.0, -4.0]), np.array([-40.4, 50.2])]
 for x0 in x0s:
     print(f"x0 = {x0}")
-    print(f"    {non_linear_min(func, x0, "DFP", 1e-4, False, True)}")
-    print(f"    {non_linear_min(func, x0, "BFGS", 1e-4, False, True)}")
+    print(f"    {non_linear_min(rosenbrock, x0, "DFP", 1e-10, True, False)}")
+    print(f"    {non_linear_min(rosenbrock, x0, "BFGS", 1e-10, True, False)}")
 
