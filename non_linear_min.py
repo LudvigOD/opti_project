@@ -92,7 +92,7 @@ def _iterate_over_mu(
     g_crnt_norm = None
 
     while (
-        aux_obj.lts_p_val == None or aux_obj.lts_p_val >= pen_tol
+        outer_iter_count == 0 or aux_obj.lts_p_val >= pen_tol
     ) and outer_max_iter > outer_iter_count:
         x_crnt, y_crnt, func_evals, iter_counter, g_crnt_norm = _QN(
             aux_obj, x_crnt, method, tol, restart, printout
