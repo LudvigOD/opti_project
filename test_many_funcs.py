@@ -145,7 +145,7 @@ for case_name, case_info in TEST_CASES.items():
             case_info["f"],
             x0,
             "BFGS",
-            tol=1e-6,
+            tol=1e-7,
             restart=RESTART,
             printout=PRINTOUT,
             pen_conf=pen_conf,
