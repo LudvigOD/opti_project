@@ -40,6 +40,15 @@ def func(x: np.ndarray) -> np.float64:
     return np.e**exponent
 
 
+def random_npoint_gen(n: int, min: float, max: float, seed: int = 42):
+    np.random.seed = seed
+    return np.random.uniform(low=min, high=max, size=(n))
+
+
+def quadratic_func(x0: np.ndarray):
+    return np.sum(np.square(x0))
+
+
 def eq_cons1(x: np.ndarray):
     assert len(x) == 5, "Bad x, len has to equal 5"
     return np.sum(np.square(x)) - 10
@@ -55,7 +64,7 @@ def eq_cons3(x: np.ndarray):
     return x[0] ** 3 + x[2] ** 3 + 1
 
 
-pen_conf = Penalty_Conf(eq_constraints=[eq_cons1, eq_cons2, eq_cons3])
+pen_conf = Penalty_Conf(eq_constraints=[eq_cons1, eq_cons2, eq_cons3], pen_tol=1e-6)
 x0s = [
     np.array([-2.0, 2.0, 2.0, -1.0, -1.0]),
     np.array([1.0, -2.0, 3.0, -3.0, 3.0]),
@@ -89,3 +98,15 @@ for restart in [True, False]:
         print("---BFGS---")
         print(f"    {non_linear_min(rosenbrock, x0, 'BFGS', TOL, restart, PRINT_OUT)}")
         print()
+
+
+# Testing quadratic functoions
+
+print(f"{'Testing quadratic function':-^30}")
+for i in range(10, 51, 10):
+    x0 = random_npoint_gen(i, -30, 30)
+    print(f"Degree = {i}")
+    print(f"------- x0 = {x0} ------")
+    print(
+        f"    {non_linear_min(quadratic_func, x0, 'BFGS', TOL, restart, PRINT_OUT)[0]}"
+    )
