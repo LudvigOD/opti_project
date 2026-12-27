@@ -7,7 +7,7 @@ import numpy as np
 from auxiliary_object import Auxiliary_object
 from bracketing import armijos
 from function_object import Function_object
-from line_search import wolfe_dicho_search, wolfe_golden_search
+from line_search import wolfe_dicho_search
 from utils import pretty_print
 
 
@@ -31,6 +31,10 @@ def non_linear_min(
 ) -> tuple[np.ndarray, float, int, int, float]:
     """
     tol: Is either the |grad| < tol tolerance, or penalty < tol
+
+    returns:
+        x_crnt, y_crnt, total_func_evals, iter_count, g_crnt_norm
+
     """
 
     match method:

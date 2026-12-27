@@ -45,8 +45,21 @@ def random_npoint_gen(n: int, min: float, max: float, seed: int = 42):
     return np.random.uniform(low=min, high=max, size=(n))
 
 
-def quadratic_func(x0: np.ndarray):
-    return np.sum(np.square(x0))
+def make_rand_quadratic_func(n: int):
+    rng = np.random.default_rng(42)
+    H = rng.standard_normal((n, n))  # Normal dist of numbers N(0,1)
+    H = H @ H.T  # Now it is semipos. def.
+    H = H + np.eye(n)  # Now its pos. def.
+
+    c = rng.standard_normal((n, 1))
+
+    def f(x: np.ndarray):
+        assert x.shape == (n,) or x.shape[1] == 1, (
+            f"Shape of x in quadritx function is bad: {c.shape}. It needs to be Nx1"
+        )
+        return (x.T @ H @ x + c.T @ x).item()
+
+    return f, H, c
 
 
 def eq_cons1(x: np.ndarray):
@@ -101,12 +114,28 @@ for restart in [True, False]:
 
 
 # Testing quadratic functoions
-
-print(f"{'Testing quadratic function':-^30}")
-for i in range(10, 51, 10):
+restart = True
+are_sames = []
+print(f"{'Testing quadratic function (BFGS)':-^30}")
+for i in range(5, 20, 5):
     x0 = random_npoint_gen(i, -30, 30)
     print(f"Degree = {i}")
-    print(f"------- x0 = {x0} ------")
+    f, H, c = make_rand_quadratic_func(i)
+    print(f"------- H = {H}, c = {c} ------")
+    print(f"---- x0 = {x0} ----")
+    BFGS_min = non_linear_min(f, x0, "BFGS", TOL, restart, PRINT_OUT)[0]
+    print(f"    BFGS_minimizer: {BFGS_min}")
+    min = np.linalg.solve(2 * H, -c)
+    print(f"    real_minimizer: {min}")
+    print()
+    are_sames.append(np.all(np.abs(BFGS_min.ravel() - min.ravel()) <= TOL))
     print(
-        f"    {non_linear_min(quadratic_func, x0, 'BFGS', TOL, restart, PRINT_OUT)[0]}"
+        f"    Minimizers are approx. the same (|BFGS_min - real_min| < {TOL})?: {are_sames[-1]}"
+        # Needs ravel to ensure they are shape = (n,)
     )
+    print()
+    print()
+
+print(
+    f"Out of {len(are_sames)} quadratic functions {sum(are_sames)} are correct with tol={TOL}"
+)
