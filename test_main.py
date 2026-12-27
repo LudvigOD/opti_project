@@ -117,7 +117,7 @@ for restart in [True, False]:
 restart = True
 are_sames = []
 print(f"{'Testing quadratic function (BFGS)':-^30}")
-for i in range(5, 20, 5):
+for i in range(5, 21, 5):
     x0 = random_npoint_gen(i, -30, 30)
     print(f"Degree = {i}")
     f, H, c = make_rand_quadratic_func(i)
