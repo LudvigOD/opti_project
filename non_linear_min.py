@@ -28,6 +28,7 @@ def non_linear_min(
     restart: bool,
     printout: bool,
     pen_conf: Penalty_Conf | None = None,
+    max_iter=500,
 ) -> tuple[np.ndarray, float, int, int, float]:
     """
     tol: Is either the |grad| < tol tolerance, or penalty < tol
@@ -47,7 +48,7 @@ def non_linear_min(
 
     func_obj = Function_object(f)
     if pen_conf is None:
-        return _QN(func_obj, x0, _method, tol, restart, printout)
+        return _QN(func_obj, x0, _method, tol, restart, printout, max_iter)
 
     aux_obj = Auxiliary_object(
         func_obj, pen_conf.mu, pen_conf.eq_constraints, pen_conf.pen_version

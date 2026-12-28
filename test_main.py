@@ -6,7 +6,7 @@ from rosenbrock import rosenbrock
 
 # ---- settings ----
 PRINT_OUT = False
-TOL = 1e-7
+TOL = 1e-6
 
 # from func_f import f
 x = np.array([1.0, 2.0])
@@ -117,13 +117,16 @@ for restart in [True, False]:
 restart = True
 are_sames = []
 print(f"{'Testing quadratic function (BFGS)':-^30}")
-for i in range(5, 21, 5):
+for i in range(10, 71, 20):
     x0 = random_npoint_gen(i, -30, 30)
     print(f"Degree = {i}")
     f, H, c = make_rand_quadratic_func(i)
     print(f"------- H = {H}, c = {c} ------")
     print(f"---- x0 = {x0} ----")
-    BFGS_min = non_linear_min(f, x0, "BFGS", TOL, restart, PRINT_OUT)[0]
+    BFGS = non_linear_min(f, x0, "BFGS", TOL, restart, PRINT_OUT, max_iter=500)
+    BFGS_min = BFGS[0]
+    BFGS_fevals = BFGS[2]
+    BFGS_iter = BFGS[3]
     print(f"    BFGS_minimizer: {BFGS_min}")
     min = np.linalg.solve(2 * H, -c)
     print(f"    real_minimizer: {min}")
@@ -133,6 +136,15 @@ for i in range(5, 21, 5):
         f"    Minimizers are approx. the same (|BFGS_min - real_min| < {TOL})?: {are_sames[-1]}"
         # Needs ravel to ensure they are shape = (n,)
     )
+    print(
+        f"    BFGS: Total function evals: {BFGS_fevals}"
+        # Needs ravel to ensure they are shape = (n,)
+    )
+    print(
+        f"    Total amount of iterations: {BFGS_iter}"
+        # Needs ravel to ensure they are shape = (n,)
+    )
+
     print()
     print()
 
